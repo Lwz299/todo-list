@@ -1,0 +1,300 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Minimalist Weekly Todo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-[#f6f8fb] text-slate-800">
+  <main class="mx-auto w-full max-w-6xl px-6 pb-16 pt-16">
+    <h1 class="mb-12 text-3xl font-extrabold tracking-tight md:text-5xl">
+      Minimalist TODO List
+    </h1>
+
+    <section class="grid grid-cols-1 gap-x-14 gap-y-16 md:grid-cols-2 xl:grid-cols-4" id="todoBoard">
+      <div class="relative h-fit">
+        <div class="h-56 w-48 rounded-sm border border-rose-100 bg-[#fff7fa] p-5 shadow-sm">
+          <p class="font-serif text-[24px] font-bold italic leading-tight tracking-tight text-[#ef73a8]">
+            SMALL STEPS<br />
+            EVERY DAY<br />
+            BUILD BIG<br />
+            RESULTS
+          </p>
+        </div>
+      </div>
+
+      <article class="space-y-4 rounded-xl border border-rose-100 bg-rose-50/60 p-3">
+        <h2 class="rounded-lg bg-[#e7bcc2] px-3 py-1 text-3xl font-bold text-[#5a302e]">MON</h2>
+        <ul data-day="MON" class="task-list space-y-2.5"></ul>
+        <button data-add-day="MON" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium transition hover:bg-slate-50">
+          + Add Task
+        </button>
+      </article>
+
+      <article class="space-y-4 rounded-xl border border-orange-100 bg-orange-50/60 p-3">
+        <h2 class="rounded-lg bg-[#f2d1b0] px-3 py-1 text-3xl font-bold text-[#69402f]">TUES</h2>
+        <ul data-day="TUES" class="task-list space-y-2.5"></ul>
+        <button data-add-day="TUES" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium transition hover:bg-slate-50">
+          + Add Task
+        </button>
+      </article>
+
+      <article class="space-y-4 rounded-xl border border-amber-100 bg-amber-50/60 p-3">
+        <h2 class="rounded-lg bg-[#efdcae] px-3 py-1 text-3xl font-bold text-[#69552f]">WED</h2>
+        <ul data-day="WED" class="task-list space-y-2.5"></ul>
+        <button data-add-day="WED" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium transition hover:bg-slate-50">
+          + Add Task
+        </button>
+      </article>
+
+      <article class="space-y-4 rounded-xl border border-emerald-100 bg-emerald-50/60 p-3">
+        <h2 class="rounded-lg bg-[#bfe6d5] px-3 py-1 text-3xl font-bold text-[#2d5a49]">THURS</h2>
+        <ul data-day="THURS" class="task-list space-y-2.5"></ul>
+        <button data-add-day="THURS" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium transition hover:bg-slate-50">
+          + Add Task
+        </button>
+      </article>
+
+      <article class="space-y-4 rounded-xl border border-cyan-100 bg-cyan-50/60 p-3">
+        <h2 class="rounded-lg bg-[#bde4ef] px-3 py-1 text-3xl font-bold text-[#2f5169]">FRI</h2>
+        <ul data-day="FRI" class="task-list space-y-2.5"></ul>
+        <button data-add-day="FRI" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium transition hover:bg-slate-50">
+          + Add Task
+        </button>
+      </article>
+
+      <article class="space-y-4 rounded-xl border border-indigo-100 bg-indigo-50/60 p-3">
+        <h2 class="rounded-lg bg-[#cbc8ef] px-3 py-1 text-3xl font-bold text-[#3f3b72]">SAT</h2>
+        <ul data-day="SAT" class="task-list space-y-2.5"></ul>
+        <button data-add-day="SAT" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium transition hover:bg-slate-50">
+          + Add Task
+        </button>
+      </article>
+
+      <article class="space-y-4 rounded-xl border border-fuchsia-100 bg-fuchsia-50/60 p-3">
+        <h2 class="rounded-lg bg-[#e9c3e9] px-3 py-1 text-3xl font-bold text-[#653d65]">SUN</h2>
+        <ul data-day="SUN" class="task-list space-y-2.5"></ul>
+        <button data-add-day="SUN" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium transition hover:bg-slate-50">
+          + Add Task
+        </button>
+      </article>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "minimalist_weekly_todos";
+    const INITIAL = ["TODO List", "TODO List", "TODO List", "TODO List"];
+    const DAYS = ["MON", "TUES", "WED", "THURS", "FRI", "SAT", "SUN"];
+
+    const state = {
+      tasksByDay: loadTasks()
+    };
+
+    const board = document.getElementById("todoBoard");
+
+    board.addEventListener("click", (event) => {
+      const button = event.target.closest("button[data-add-day]");
+      if (!button) return;
+
+      const day = button.dataset.addDay;
+      if (!day) return;
+
+      const text = window.prompt(`Add task for ${day}:`, "TODO List");
+      if (!text || !text.trim()) return;
+
+      state.tasksByDay[day].push({
+        id: crypto.randomUUID(),
+        text: text.trim(),
+        completed: false,
+        isPlaceholder: false
+      });
+
+      saveTasks();
+      render();
+    });
+
+    board.addEventListener("change", (event) => {
+      const checkbox = event.target;
+      if (!(checkbox instanceof HTMLInputElement) || checkbox.type !== "checkbox") return;
+
+      const day = checkbox.dataset.day;
+      const id = checkbox.dataset.id;
+      if (!day || !id || !state.tasksByDay[day]) return;
+
+      state.tasksByDay[day] = state.tasksByDay[day].map((task) =>
+        task.id === id ? { ...task, completed: checkbox.checked } : task
+      );
+
+      saveTasks();
+      render();
+    });
+
+    function buildDefaultTasks() {
+      const defaults = {};
+      for (const day of DAYS) {
+        defaults[day] = INITIAL.map((text) => ({
+          id: crypto.randomUUID(),
+          text,
+          completed: false,
+          isPlaceholder: true
+        }));
+      }
+      return defaults;
+    }
+
+    function loadTasks() {
+      const defaults = buildDefaultTasks();
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaults;
+        const parsed = JSON.parse(raw);
+        const merged = {};
+
+        for (const day of DAYS) {
+          const source = Array.isArray(parsed[day]) ? parsed[day] : defaults[day];
+          merged[day] = source.map((task) => {
+            const safeText = typeof task.text === "string" && task.text.trim()
+              ? task.text.trim()
+              : "TODO List";
+
+            return {
+              id: typeof task.id === "string" ? task.id : crypto.randomUUID(),
+              text: safeText,
+              completed: Boolean(task.completed),
+              isPlaceholder: typeof task.isPlaceholder === "boolean"
+                ? task.isPlaceholder
+                : safeText === "TODO List"
+            };
+          });
+        }
+
+        return normalizeTaskCounts(merged);
+      } catch {
+        return defaults;
+      }
+    }
+
+    function normalizeTaskCounts(tasksByDay) {
+      const counts = DAYS.map((day) => (tasksByDay[day] || []).length);
+      const targetCount = Math.max(4, ...counts);
+
+      for (const day of DAYS) {
+        if (!tasksByDay[day]) tasksByDay[day] = [];
+        while (tasksByDay[day].length < targetCount) {
+          tasksByDay[day].push({
+            id: crypto.randomUUID(),
+            text: "TODO List",
+            completed: false,
+            isPlaceholder: true
+          });
+        }
+      }
+
+      return tasksByDay;
+    }
+
+    function saveTasks() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.tasksByDay));
+    }
+
+    function createTaskRow(day, task) {
+      const li = document.createElement("li");
+      li.className = "flex items-center gap-3";
+
+      const checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+      checkbox.checked = task.completed;
+      checkbox.dataset.day = day;
+      checkbox.dataset.id = task.id;
+      checkbox.className = "h-5 w-5 rounded-[2px] border border-slate-400 accent-[#5a302e]";
+
+      const text = document.createElement("span");
+      text.textContent = task.text;
+      text.dataset.day = day;
+      text.dataset.taskId = task.id;
+      text.className = task.completed
+        ? "cursor-text text-lg md:text-xl text-slate-400 line-through"
+        : task.isPlaceholder
+          ? "cursor-text text-lg md:text-xl text-slate-400"
+          : "cursor-text text-lg md:text-xl text-slate-800";
+
+      li.append(checkbox, text);
+      return li;
+    }
+
+    function startInlineEdit(textEl) {
+      const day = textEl.dataset.day;
+      const id = textEl.dataset.taskId;
+      if (!day || !id) return;
+
+      const currentText = textEl.textContent || "";
+      const input = document.createElement("input");
+      input.type = "text";
+      input.value = currentText;
+      input.className = "w-full rounded border border-slate-300 bg-white px-2 py-1 text-lg md:text-xl text-slate-700 outline-none focus:border-indigo-400";
+
+      textEl.replaceWith(input);
+      input.focus();
+      input.select();
+
+      let committed = false;
+
+      const commit = (save) => {
+        if (committed) return;
+        committed = true;
+
+        if (!save) {
+          render();
+          return;
+        }
+
+        const nextText = input.value.trim();
+        if (!nextText) {
+          state.tasksByDay[day] = state.tasksByDay[day].filter((task) => task.id !== id);
+        } else {
+          state.tasksByDay[day] = state.tasksByDay[day].map((task) =>
+            task.id === id
+              ? {
+                  ...task,
+                  text: nextText,
+                  isPlaceholder: nextText === "TODO List"
+                }
+              : task
+          );
+        }
+
+        saveTasks();
+        render();
+      };
+
+      input.addEventListener("blur", () => commit(true));
+      input.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") commit(true);
+        if (event.key === "Escape") commit(false);
+      });
+    }
+
+    board.addEventListener("click", (event) => {
+      const textEl = event.target.closest("span[data-task-id]");
+      if (textEl) startInlineEdit(textEl);
+    });
+
+    function render() {
+      const lists = document.querySelectorAll(".task-list");
+      for (const list of lists) {
+        const day = list.dataset.day;
+        if (!day) continue;
+        const tasks = state.tasksByDay[day] || [];
+        list.innerHTML = "";
+
+        tasks.forEach((task) => {
+          list.appendChild(createTaskRow(day, task));
+        });
+      }
+    }
+
+    render();
+  </script>
+</body>
+</html>
